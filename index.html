@@ -43,8 +43,8 @@ p{font-size:15px;color:rgba(255,255,255,.55);margin-bottom:28px;line-height:1.6}
 </div>
 
 <script>
-var LIFF_ID = '2011861998-v2kgmhOX';
-var GAS_URL = 'https://script.google.com/macros/s/AKfycbzJ_z7fJhT98t65U5FobZ9zwezKfRQ0KKN_Nm_fRQ0rD7wgmqDxxkiu9Cobc7-nxwviBg/exec';
+var LIFF_ID = '2011861998-v2kgmhOX';   // ← LIFF ID ใหม่จากช่อง 2011861998 (ต้องขึ้นต้นด้วย 2011861998-)
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbzJ_z7fJhT98t65U5FobZ9zwezKfRQ0KKN_Nm_fRQ0rD7wgmqDxxkiu9Cobc7-nxwviBg/exec';   // ← URL /exec ของฟอร์มขนส่ง
 
 function setStatus(msg){
   document.getElementById('status').textContent = msg;
@@ -62,18 +62,12 @@ liff.init({ liffId: LIFF_ID })
     if(!liff.isLoggedIn()){
       setStatus('กำลังพาไป Login LINE...');
       liff.login({ redirectUri: location.href });
-      return null;
+      return;
     }
-    setStatus('กำลังดึงข้อมูลโปรไฟล์...');
-    return liff.getProfile();
-  })
-  .then(function(profile){
-    if(!profile) return;
+    var idt = liff.getIDToken();
+    if(!idt){ throw new Error('ไม่พบ ID Token (ตรวจว่า LIFF เปิดสิทธิ์ openid แล้ว)'); }
     setStatus('ยืนยันสำเร็จ กำลังเข้าสู่ระบบ...');
-    // redirect ไป GAS พร้อม LINE User ID
-    var url = GAS_URL + '?uid=' + encodeURIComponent(profile.userId)
-                      + '&name=' + encodeURIComponent(profile.displayName);
-    location.href = url;
+    location.href = GAS_URL + '?idt=' + encodeURIComponent(idt);
   })
   .catch(function(err){
     showError('เกิดข้อผิดพลาด: ' + err.message + '\n\nกรุณากดลองใหม่ หรือติดต่อผู้ดูแลระบบ');
